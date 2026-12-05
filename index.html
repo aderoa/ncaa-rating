@@ -81,6 +81,20 @@ td.age{color:#5a5a72;font-size:12px}
 @media(max-width:560px){col.c-age{width:46px}}
 @media(max-width:380px){col.c-age{width:42px}}
 
+/* +lines: a click opens the line; arrows beside the name */
+tbody tr:not(.sub){cursor:pointer}
+tr.sub td.det{background:#f4f5fa !important;padding:6px 8px 8px;white-space:normal;overflow:visible}
+.mw{overflow-x:auto;width:0;min-width:100%}
+table.mini{width:auto;min-width:100%;table-layout:auto;border-collapse:collapse;font-size:11.5px}
+table.mini th,table.mini td{padding:3px 7px;text-align:right;border:0;white-space:nowrap;
+  background:none !important;width:auto;color:#3a3a52;text-transform:none;cursor:default}
+table.mini th{color:#7a7a92;font-weight:600;font-size:10px;letter-spacing:.04em}
+table.mini td:first-child{text-align:left;font-weight:600;white-space:normal;min-width:110px}
+.mv{font-size:10.5px;font-weight:700;margin-left:6px;white-space:nowrap}
+.mv.up{color:#1d8a3e}
+.mv.dn{color:#d02c2c}
+.mv.nw{color:#fff;background:#2f6fd6;border-radius:3px;padding:1px 4px;font-size:9px;letter-spacing:.05em;vertical-align:1px}
+
 col.c-yr{width:34px}
 td.yr{color:#5a5a72;font-size:12px}
 @media(max-width:380px){col.c-yr{width:30px}}
@@ -310,6 +324,36 @@ table.mini td:first-child,table.mini th:first-child{text-align:left;font-weight:
         tb.appendChild(r);
       });
     }
+  });
+})();
+
+(function(){
+  // +lines: a click on a player opens his line under him; again closes it.
+  var H = ["", "GP", "MPG", "PPG", "RPG", "APG", "BPG", "SPG", "FG%", "FT%", "TOV", "PF", "W-L"];
+  function e_(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  document.addEventListener("click", function(ev){
+    var tr = ev.target.closest ? ev.target.closest("tbody tr") : null;
+    if(!tr || tr.classList.contains("sub") || tr.closest("table.mini")) return;
+    var nx = tr.nextElementSibling;
+    if(nx && nx.classList.contains("sub")){ nx.parentNode.removeChild(nx); return; }
+    var data = tr.getAttribute("data-b");
+    if(!data) return;
+    var h = "<div class='mw'><table class='mini'><thead><tr>";
+    H.forEach(function(x){ h += "<th>" + x + "</th>"; });
+    h += "</tr></thead><tbody>";
+    data.split(";").forEach(function(part){
+      var f = part.split("|");
+      if(f.length < 13) return;
+      h += "<tr>" + f.map(function(x){ return "<td>" + e_(x) + "</td>"; }).join("") + "</tr>";
+    });
+    h += "</tbody></table></div>";
+    var s = document.createElement("tr"), td = document.createElement("td");
+    s.className = "sub";
+    td.colSpan = tr.cells.length;
+    td.className = "det";
+    td.innerHTML = h;
+    s.appendChild(td);
+    tr.parentNode.insertBefore(s, tr.nextSibling);
   });
 })();
 
